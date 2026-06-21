@@ -11,6 +11,7 @@ import com.example.waviapp.R;
 import com.example.waviapp.firebase.FirebaseAuthHelper;
 import com.example.waviapp.managers.UserSessionManager;
 import com.google.firebase.auth.FirebaseUser;
+import android.widget.Toast;
 
 public class SplashActivity extends BaseActivity {
 
@@ -47,6 +48,7 @@ public class SplashActivity extends BaseActivity {
     private void routeUser() {
         com.example.waviapp.models.TaiKhoan user = UserSessionManager.getInstance().getUserData();
         if (user != null) {
+            Toast.makeText(this, "Tự động đăng nhập: " + user.getEmail() + "\nVai trò: " + user.getVaiTro() + "\nUID: " + user.getId(), Toast.LENGTH_LONG).show();
             if (user.isLocked()) {
                 new FirebaseAuthHelper().logout();
                 UserSessionManager.getInstance().clearSession();
@@ -54,7 +56,7 @@ public class SplashActivity extends BaseActivity {
                 finish();
                 return;
             }
-            if ("Admin".equals(user.getVaiTro())) {
+            if (user.getVaiTro() != null && "Admin".equalsIgnoreCase(user.getVaiTro())) {
                 startActivity(new Intent(SplashActivity.this, AdminDashboardActivity.class));
             } else {
                 startActivity(new Intent(SplashActivity.this, HomeActivity.class));

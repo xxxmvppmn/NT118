@@ -22,7 +22,7 @@ public abstract class BaseAdminActivity extends BaseActivity {
 
     private void checkAdminAccess() {
         TaiKhoan user = UserSessionManager.getInstance().getUserData();
-        if (user == null || !"Admin".equals(user.getVaiTro()) || user.isLocked()) {
+        if (user == null || user.getVaiTro() == null || !"Admin".equalsIgnoreCase(user.getVaiTro()) || user.isLocked()) {
             Toast.makeText(this, "Truy cập bị từ chối. Bạn không có quyền Admin!", Toast.LENGTH_SHORT).show();
             finish();
         }

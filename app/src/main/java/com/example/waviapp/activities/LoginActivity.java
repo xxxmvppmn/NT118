@@ -277,6 +277,7 @@ public class LoginActivity extends BaseActivity {
     private void routeUser() {
         TaiKhoan user = UserSessionManager.getInstance().getUserData();
         if (user != null) {
+            Toast.makeText(this, "Đăng nhập: " + user.getEmail() + "\nVai trò: " + user.getVaiTro() + "\nUID: " + user.getId(), Toast.LENGTH_LONG).show();
             if (user.isLocked()) {
                 Toast.makeText(this, "Tài khoản của bạn đã bị khóa bởi Admin!", Toast.LENGTH_LONG).show();
                 authHelper.logout();
@@ -285,7 +286,7 @@ public class LoginActivity extends BaseActivity {
                 binding.btnLogin.setText("Đăng nhập");
                 return;
             }
-            if ("Admin".equals(user.getVaiTro())) {
+            if (user.getVaiTro() != null && "Admin".equalsIgnoreCase(user.getVaiTro())) {
                 Intent intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
