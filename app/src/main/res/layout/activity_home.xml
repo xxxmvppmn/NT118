@@ -132,46 +132,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingTop="30dp"
             android:paddingBottom="50dp">
 
-            <!-- Daily Motivational Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="115dp"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="4dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/wavi_background"
-                        android:scaleType="centerCrop"
-                        android:alpha="0.78"/>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="#28000000"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/auto_ch_o_b_n_h_m_nay_ch_ng_ta_h_c"
-                        android:textColor="#FFFFFF"
-                        android:textSize="19.5sp"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:layout_centerInParent="true"
-                        android:paddingHorizontal="26dp"/>
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
 
             <!-- Progress Card -->
             <com.google.android.material.card.MaterialCardView
@@ -246,7 +209,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/auto_t_800"
                             android:textColor="#9370DB"
-                            android:textSize="20sp"
+                            android:textSize="30sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="10dp" />
 
@@ -259,41 +222,13 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/auto_t_v_ng"
-                                    android:textColor="#9E9E9E"
-                                    android:textSize="12.5sp" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="650"
-                                    android:textColor="#2C2C2C"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
+                                android:orientation="vertical"/>
 
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/auto_c_n_n"
-                                    android:textColor="#9E9E9E"
-                                    android:textSize="12.5sp" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/auto_14_l_i"
-                                    android:textColor="#FF6B6B"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
+                                android:orientation="vertical"/>
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -618,7 +553,7 @@
                                 android:text="Sổ tay từ vựng"
                                 android:textColor="#2C2C2C"
                                 android:textStyle="bold"
-                                android:textSize="14sp" />
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/tvVocabCount"
@@ -635,7 +570,7 @@
                                 android:layout_height="35dp"
                                 android:layout_marginTop="2dp"
                                 android:text="Ôn tập"
-                                android:textSize="12sp"
+                                android:textSize="16sp"
                                 android:padding="0dp"
                                 app:cornerRadius="15dp"
                                 app:strokeColor="#9370DB"
@@ -677,4 +612,4 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:menu="@menu/bottom_nav_menu" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
