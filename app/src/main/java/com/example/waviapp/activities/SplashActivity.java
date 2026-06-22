@@ -29,18 +29,9 @@ public class SplashActivity extends BaseActivity {
                     routeUser();
                 });
             } else {
-                boolean isDebug = (0 != (getApplicationContext().getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE));
-                if (isDebug) {
-                    // Mock a user session for offline/demo/testing purposes
-                    com.example.waviapp.models.TaiKhoan mockUser = new com.example.waviapp.models.TaiKhoan("mock_user_id", "Người dùng Thử nghiệm", "demo@wavi.vn");
-                    mockUser.setChuoiNgayHoc(5);
-                    UserSessionManager.getInstance().updateUserDataLocally(mockUser);
-                    routeUser();
-                } else {
-                    // Navigate to LoginActivity in production
-                    startActivity(new Intent(SplashActivity.this, LoginActivity.class));
-                    finish();
-                }
+                // Chưa đăng nhập → chuyển về LoginActivity
+                startActivity(new Intent(SplashActivity.this, LoginActivity.class));
+                finish();
             }
         }, 1500);
     }

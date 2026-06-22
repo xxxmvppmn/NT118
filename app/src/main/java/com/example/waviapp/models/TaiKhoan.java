@@ -91,7 +91,6 @@ public class TaiKhoan {
 
     public String getVaiTro() { return vaiTro; }
     public void setVaiTro(String vaiTro) { this.vaiTro = vaiTro; }
-    public void setVaitro(String vaitro) { this.vaiTro = vaitro; }
 
     public int getMucTieuHangNgay() { return mucTieuHangNgay; }
     public void setMucTieuHangNgay(int mucTieuHangNgay) { this.mucTieuHangNgay = mucTieuHangNgay; }

@@ -81,11 +81,9 @@ public class LoginActivity extends BaseActivity {
         });
 
         authStateListener = firebaseAuth -> {
-            if (!isHandlingGoogleSignIn && firebaseAuth.getCurrentUser() != null) {
-                Log.d(TAG, "AuthStateListener: user đã đăng nhập, chuyển Home");
-                // Fetch data before going to Home
-                UserSessionManager.getInstance().fetchUserData(firebaseAuth.getCurrentUser().getUid(), success -> routeUser());
-            }
+            // AuthStateListener chỉ xử lý khi vừa đăng nhập qua email/password
+            // (Google Sign-In được xử lý riêng qua handleGoogleSignInActivityResult)
+            // Không xử lý ở đây để tránh conflict với performLogin flow
         };
     }
 

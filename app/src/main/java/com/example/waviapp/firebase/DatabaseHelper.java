@@ -1,5 +1,7 @@
 package com.example.waviapp.firebase;
 
+import android.util.Log;
+
 import com.example.waviapp.models.BaiKiemTra;
 import com.example.waviapp.models.NguPhap;
 import com.example.waviapp.models.OnlineExam;
@@ -110,20 +112,35 @@ public class DatabaseHelper {
                 .addOnSuccessListener(documentSnapshot -> {
                     try {
                         if (documentSnapshot.exists()) {
+                            // Log toàn bộ raw data từ Firestore để debug
+                            Log.d("DatabaseHelper", "Raw Firestore data: " + documentSnapshot.getData());
                             TaiKhoan user = documentSnapshot.toObject(TaiKhoan.class);
                             if (user != null) {
+                                // QUAN TRỌNG: toObject() không tự set documentId vào field 'id'
+                                // Phải set thủ công
+                                user.setId(documentSnapshot.getId());
+                                Log.d("DatabaseHelper", "User loaded - id: " + user.getId()
+                                        + ", email: " + user.getEmail()
+                                        + ", hoTen: " + user.getHoTen()
+                                        + ", vaiTro: " + user.getVaiTro());
                                 callback.onSuccess(user);
                             } else {
+                                Log.e("DatabaseHelper", "toObject() trả về null cho uid: " + userId);
                                 callback.onFailure("Không tìm thấy thông tin người dùng");
                             }
                         } else {
+                            Log.e("DatabaseHelper", "Document không tồn tại trong collection taiKhoan cho uid: " + userId);
                             callback.onFailure("Không tìm thấy thông tin người dùng (Không tồn tại)");
                         }
                     } catch (Exception ex) {
+                        Log.e("DatabaseHelper", "Lỗi map dữ liệu: ", ex);
                         callback.onFailure("Lỗi map dữ liệu: " + ex.getMessage());
                     }
                 })
-                .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
+                .addOnFailureListener(e -> {
+                    Log.e("DatabaseHelper", "Firestore getUser thất bại: ", e);
+                    callback.onFailure(e.getMessage());
+                });
     }
 
     public void updateUser(String userId, Map<String, Object> updates, SimpleCallback callback) {
@@ -150,7 +167,7 @@ public class DatabaseHelper {
     // =================== TỪ VỰNG ===================
 
     public void getVocabulary(String maCD, VocabularyCallback callback) {
-        db.collection("tuVung")
+        db.collection("TuVung")
                 .whereEqualTo("maCD", maCD)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
@@ -491,7 +508,7 @@ public class DatabaseHelper {
 
     /** Lấy tất cả từ vựng */
     public void getAllVocabulary(VocabularyCallback callback) {
-        db.collection("tuVung")
+        db.collection("TuVung")
                 .get()
                 .addOnSuccessListener(snapshots -> {
                     List<TuVung> words = new ArrayList<>();
@@ -511,9 +528,9 @@ public class DatabaseHelper {
     public void addVocabulary(TuVung word, SimpleCallback callback) {
         String docId = word.getMaTV() != null && !word.getMaTV().isEmpty()
                 ? word.getMaTV()
-                : db.collection("tuVung").document().getId();
+                : db.collection("TuVung").document().getId();
         word.setMaTV(docId);
-        db.collection("tuVung").document(docId)
+        db.collection("TuVung").document(docId)
                 .set(word)
                 .addOnSuccessListener(aVoid -> { if (callback != null) callback.onSuccess(); })
                 .addOnFailureListener(e -> { if (callback != null) callback.onFailure(e.getMessage()); });
@@ -521,7 +538,7 @@ public class DatabaseHelper {
 
     /** Cập nhật từ vựng */
     public void updateVocabulary(String maTV, Map<String, Object> updates, SimpleCallback callback) {
-        db.collection("tuVung").document(maTV)
+        db.collection("TuVung").document(maTV)
                 .update(updates)
                 .addOnSuccessListener(aVoid -> { if (callback != null) callback.onSuccess(); })
                 .addOnFailureListener(e -> { if (callback != null) callback.onFailure(e.getMessage()); });
@@ -529,7 +546,7 @@ public class DatabaseHelper {
 
     /** Xóa từ vựng */
     public void deleteVocabulary(String maTV, SimpleCallback callback) {
-        db.collection("tuVung").document(maTV)
+        db.collection("TuVung").document(maTV)
                 .delete()
                 .addOnSuccessListener(aVoid -> { if (callback != null) callback.onSuccess(); })
                 .addOnFailureListener(e -> { if (callback != null) callback.onFailure(e.getMessage()); });
@@ -599,7 +616,7 @@ public class DatabaseHelper {
 
     /** Đếm tổng từ vựng */
     public void getVocabularyCount(CountCallback callback) {
-        db.collection("tuVung").get()
+        db.collection("TuVung").get()
                 .addOnSuccessListener(snapshots -> callback.onSuccess(snapshots.size()))
                 .addOnFailureListener(e -> callback.onFailure(e.getMessage()));
     }

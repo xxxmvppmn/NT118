@@ -1,5 +1,6 @@
 package com.example.waviapp.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -11,7 +12,8 @@ public abstract class BaseAdminActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        checkAdminAccess();
+        // Không check ở đây vì UserSessionManager có thể chưa load xong
+        // Check sẽ được thực hiện ở onResume sau khi Activity đã khởi tạo xong
     }
 
     @Override
@@ -24,6 +26,9 @@ public abstract class BaseAdminActivity extends BaseActivity {
         TaiKhoan user = UserSessionManager.getInstance().getUserData();
         if (user == null || user.getVaiTro() == null || !"Admin".equalsIgnoreCase(user.getVaiTro()) || user.isLocked()) {
             Toast.makeText(this, "Truy cập bị từ chối. Bạn không có quyền Admin!", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, com.example.waviapp.activities.LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
             finish();
         }
     }
