@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,6 +15,7 @@ import com.example.waviapp.R;
 import com.example.waviapp.models.TuVung;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.Source;
 import java.util.ArrayList;
@@ -50,18 +52,19 @@ public class QuizActivity extends AppCompatActivity {
         btnOption2 = findViewById(R.id.btnOption2);
         btnOption3 = findViewById(R.id.btnOption3);
         btnOption4 = findViewById(R.id.btnOption4);
+        
+        // Sửa lỗi ivBackQuiz bằng cách kiểm tra null an toàn
+        View ivBack = findViewById(R.id.ivBackQuiz);
+        if (ivBack != null) {
+            ivBack.setOnClickListener(v -> finish());
+        }
 
-        // Nhận dữ liệu từ Intent - Sử dụng key in hoa theo yêu cầu audit
+        // Nhận dữ liệu từ Intent
+        boolean isFavoriteMode = getIntent().getBooleanExtra("IS_FAVORITE_MODE", false);
         String maCD = getIntent().getStringExtra("MA_CD");
         String level = getIntent().getStringExtra("LEVEL");
 
-        if (maCD == null || level == null) {
-            Toast.makeText(this, "Dữ liệu không hợp lệ!", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
-
-        loadDataFromCache(maCD, level);
+        loadData(isFavoriteMode, maCD, level);
 
         // Sự kiện click cho các nút đáp án
         btnOption1.setOnClickListener(v -> checkAnswer(btnOption1.getText().toString(), btnOption1));
@@ -70,44 +73,50 @@ public class QuizActivity extends AppCompatActivity {
         btnOption4.setOnClickListener(v -> checkAnswer(btnOption4.getText().toString(), btnOption4));
     }
 
-    private void loadDataFromCache(String maCD, String level) {
-        progressBar.setVisibility(View.VISIBLE);
+    private void loadData(boolean isFavoriteMode, String maCD, String level) {
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
         FirebaseFirestore db = FirebaseFirestore.getInstance();
+        Query query;
 
-        // Ép buộc sử dụng Source.CACHE để tránh tốn Quota Firestore
-        db.collection("TuVung")
-                .whereEqualTo("maCD", maCD)
-                .whereEqualTo("level", level)
-                .get(Source.CACHE)
-                .addOnSuccessListener(query -> {
-                    wordList.clear();
-                    for (QueryDocumentSnapshot doc : query) {
-                        TuVung w = doc.toObject(TuVung.class);
-                        wordList.add(w);
-                    }
-                    progressBar.setVisibility(View.GONE);
+        if (isFavoriteMode) {
+            query = db.collection("TuVung").whereEqualTo("favorite", true);
+        } else {
+            if (maCD == null || level == null) {
+                Toast.makeText(this, "Dữ liệu không hợp lệ!", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+            query = db.collection("TuVung").whereEqualTo("maCD", maCD).whereEqualTo("level", level);
+        }
 
-                    if (wordList.size() < 4) {
-                        Toast.makeText(this, "Không đủ dữ liệu trong Cache (cần tối thiểu 4 từ). Vui lòng vào mục học tập trước!", Toast.LENGTH_LONG).show();
-                        finish();
-                        return;
-                    }
+        query.get(Source.DEFAULT).addOnSuccessListener(snapshots -> {
+            wordList.clear();
+            for (QueryDocumentSnapshot doc : snapshots) {
+                TuVung w = doc.toObject(TuVung.class);
+                wordList.add(w);
+            }
+            if (progressBar != null) progressBar.setVisibility(View.GONE);
 
-                    Collections.shuffle(wordList);
-                    progressBar.setMax(wordList.size());
-                    loadNextQuestion();
-                })
-                .addOnFailureListener(e -> {
-                    Log.e("QUIZ_ERROR", "Cache load failed: " + e.getMessage());
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(this, "Không tìm thấy dữ liệu trong Cache!", Toast.LENGTH_SHORT).show();
-                    finish();
-                });
+            if (wordList.size() < 4) {
+                Toast.makeText(this, "Cần tối thiểu 4 từ để bắt đầu bài kiểm tra!", Toast.LENGTH_LONG).show();
+                finish();
+                return;
+            }
+
+            Collections.shuffle(wordList);
+            if (progressBar != null) progressBar.setMax(wordList.size());
+            loadNextQuestion();
+        }).addOnFailureListener(e -> {
+            Log.e("QUIZ_ERROR", "Load failed: " + e.getMessage());
+            if (progressBar != null) progressBar.setVisibility(View.GONE);
+            Toast.makeText(this, "Không thể tải dữ liệu!", Toast.LENGTH_SHORT).show();
+            finish();
+        });
     }
 
     private void loadNextQuestion() {
         if (currentQuestionIndex >= wordList.size()) {
-            Toast.makeText(this, "Chúc mừng! Bạn đã hoàn thành bài Quiz!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Chúc mừng! Bạn đã hoàn thành bài Kiểm tra!", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -119,7 +128,6 @@ public class QuizActivity extends AppCompatActivity {
         List<String> options = new ArrayList<>();
         options.add(correctAnswer);
 
-        // Lấy 3 đáp án nhiễu ngẫu nhiên từ wordList
         List<TuVung> pool = new ArrayList<>(wordList);
         pool.remove(currentWord);
         Collections.shuffle(pool);
@@ -128,7 +136,6 @@ public class QuizActivity extends AppCompatActivity {
             options.add(pool.get(i).getNghiaTiengViet());
         }
 
-        // Trộn các đáp án
         Collections.shuffle(options);
 
         btnOption1.setText(options.size() > 0 ? options.get(0) : "");
@@ -155,7 +162,6 @@ public class QuizActivity extends AppCompatActivity {
             highlightCorrectAnswer();
         }
 
-        // Đợi 1.5 giây rồi qua câu tiếp theo theo yêu cầu
         handler.postDelayed(() -> {
             currentQuestionIndex++;
             isAnswered = false;
@@ -180,7 +186,6 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void resetButtons() {
-        // Reset về style mặc định: Nền trắng, chữ tím
         int whiteColor = Color.parseColor(COLOR_WHITE);
         int purpleColor = Color.parseColor(COLOR_DEFAULT_TEXT);
         
@@ -214,7 +219,7 @@ public class QuizActivity extends AppCompatActivity {
         int current = currentQuestionIndex + 1;
         int total = wordList.size();
         tvProgress.setText("Câu hỏi " + current + "/" + total);
-        progressBar.setProgress(current);
+        if (progressBar != null) progressBar.setProgress(current);
     }
 
     @Override

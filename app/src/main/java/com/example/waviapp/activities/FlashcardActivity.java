@@ -7,12 +7,14 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 import com.example.waviapp.R;
 import com.example.waviapp.adapters.FlashcardAdapter;
 import com.example.waviapp.models.TuVung;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.Source;
 import java.util.ArrayList;
@@ -35,16 +37,7 @@ public class FlashcardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_flashcard);
 
-        // Get data from Intent
-        String maCD = getIntent().getStringExtra("MA_CD");
-        String level = getIntent().getStringExtra("LEVEL");
-
-        if (maCD == null || level == null) {
-            finish(); // No data, close
-            return;
-        }
-
-        // Initialize TTS
+        // Khởi tạo TTS
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.ERROR) {
                 tts.setLanguage(Locale.ENGLISH);
@@ -60,7 +53,12 @@ public class FlashcardActivity extends AppCompatActivity {
         adapter = new FlashcardAdapter(wordList, tts);
         viewPager.setAdapter(adapter);
 
-        loadDataFromCache(maCD, level);
+        // Nhận dữ liệu từ Intent
+        boolean isFavoriteMode = getIntent().getBooleanExtra("IS_FAVORITE_MODE", false);
+        String maCD = getIntent().getStringExtra("MA_CD");
+        String level = getIntent().getStringExtra("LEVEL");
+
+        loadData(isFavoriteMode, maCD, level);
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
@@ -71,35 +69,52 @@ public class FlashcardActivity extends AppCompatActivity {
         });
 
         btnShuffle.setOnClickListener(v -> shuffleCards());
+        findViewById(R.id.ivBackFlashcard).setOnClickListener(v -> finish());
     }
 
-    private void loadDataFromCache(String maCD, String level) {
+    private void loadData(boolean isFavoriteMode, String maCD, String level) {
         progressBar.setVisibility(View.VISIBLE);
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        db.collection("TuVung")
-                .whereEqualTo("maCD", maCD)
-                .whereEqualTo("level", level)
-                .limit(30)
-                .get(Source.CACHE)
-                .addOnSuccessListener(query -> {
-                    wordList.clear();
-                    for (QueryDocumentSnapshot doc : query) {
-                        TuVung w = doc.toObject(TuVung.class);
-                        w.setMaTV(doc.getId());
-                        wordList.add(w);
-                    }
-                    adapter.notifyDataSetChanged();
-                    updateProgress();
-                    progressBar.setVisibility(View.GONE);
-                })
-                .addOnFailureListener(e -> {
-                    Log.e("FLASHCARD_ERROR", "Cache load failed: " + e.getMessage());
-                    progressBar.setVisibility(View.GONE);
-                    // Optionally, load from server or show error message
-                });
+        Query query;
+
+        if (isFavoriteMode) {
+            // Chế độ Sổ tay: Lấy tất cả từ đã thích
+            query = db.collection("TuVung").whereEqualTo("favorite", true);
+        } else {
+            // Chế độ Lý thuyết: Lấy theo chủ đề và cấp độ
+            if (maCD == null || level == null) {
+                finish();
+                return;
+            }
+            query = db.collection("TuVung").whereEqualTo("maCD", maCD).whereEqualTo("level", level);
+        }
+
+        query.get(Source.DEFAULT).addOnSuccessListener(snapshots -> {
+            wordList.clear();
+            for (QueryDocumentSnapshot doc : snapshots) {
+                TuVung w = doc.toObject(TuVung.class);
+                w.setMaTV(doc.getId());
+                wordList.add(w);
+            }
+            
+            if (wordList.isEmpty()) {
+                Toast.makeText(this, "Không có dữ liệu để học!", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+
+            adapter.notifyDataSetChanged();
+            updateProgress();
+            progressBar.setVisibility(View.GONE);
+        }).addOnFailureListener(e -> {
+            Log.e("FLASHCARD_ERROR", "Load failed: " + e.getMessage());
+            progressBar.setVisibility(View.GONE);
+            finish();
+        });
     }
 
     private void updateProgress() {
+        if (wordList.isEmpty()) return;
         int current = viewPager.getCurrentItem() + 1;
         int total = wordList.size();
         tvProgress.setText(current + " / " + total);

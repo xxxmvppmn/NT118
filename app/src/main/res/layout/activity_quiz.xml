@@ -5,17 +5,28 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#F5F7FA"> <TextView
-    android:id="@+id/tvQuestion"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:text="What is the meaning of 'Hello'?"
-    android:textSize="24sp"
-    android:textStyle="bold"
-    android:gravity="center"
-    android:textColor="#333333"
-    android:layout_marginBottom="32dp"
-    android:layout_marginTop="20dp" />
+    android:background="#F5F7FA">
+
+    <ImageView
+        android:id="@+id/ivBackQuiz"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="8dp"
+        android:src="@drawable/ic_back"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Back" />
+
+    <TextView
+        android:id="@+id/tvQuestion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="What is the meaning of 'Hello'?"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:textColor="#333333"
+        android:layout_marginBottom="32dp"
+        android:layout_marginTop="20dp" />
 
     <ProgressBar
         android:id="@+id/progressBar"
