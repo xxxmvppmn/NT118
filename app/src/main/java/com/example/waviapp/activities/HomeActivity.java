@@ -45,15 +45,14 @@ public class HomeActivity extends BaseActivity {
 
     private void setupBanners() {
         List<Banner> banners = new ArrayList<>();
-        banners.add(new Banner("Gia nhập Cộng đồng WAVI", "Cùng nhau học tập và chia sẻ kinh nghiệm chinh phục TOEIC", R.drawable.banner_facebook_group, "FACEBOOK"));
-        banners.add(new Banner("Nâng cấp Premium", "Mở khóa kho đề thi ETS 2024 mới nhất và giải chi tiết", R.drawable.banner_premium_upgrade, "PREMIUM"));
-        banners.add(new Banner("Thi thử Online", "Trải nghiệm áp lực phòng thi thật với đồng hồ bấm giờ", R.drawable.banner_online_exam, "ONLINE_EXAM"));
+        banners.add(new Banner(getString(R.string.banner_community_title), getString(R.string.banner_community_desc), R.drawable.banner_facebook_group, "FACEBOOK"));
+        banners.add(new Banner(getString(R.string.banner_premium_title), getString(R.string.banner_premium_desc), R.drawable.banner_premium_upgrade, "PREMIUM"));
+        banners.add(new Banner(getString(R.string.banner_exam_title), getString(R.string.banner_exam_desc), R.drawable.banner_online_exam, "ONLINE_EXAM"));
 
         BannerAdapter adapter = new BannerAdapter(banners, banner -> {
             switch (banner.getActionType()) {
                 case "FACEBOOK":
-                    String fbUrl = "https://www.facebook.com/groups/waviapp";
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fbUrl)));
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/groups/waviapp")));
                     break;
                 case "PREMIUM":
                     startActivity(new Intent(this, PremiumActivity.class));
@@ -89,8 +88,7 @@ public class HomeActivity extends BaseActivity {
         binding.layoutIndicators.removeAllViews();
         for (int i = 0; i < count; i++) {
             ImageView dot = new ImageView(this);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(18, 18);
             params.setMargins(8, 0, 8, 0);
             dot.setLayoutParams(params);
             dot.setImageResource(R.drawable.banner_dot_unselected);
@@ -107,33 +105,17 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void setupClickListeners() {
-        binding.icNotification.setOnClickListener(v ->
-                Toast.makeText(this, getString(R.string.no_notification), Toast.LENGTH_SHORT).show()
-        );
-
+        binding.icNotification.setOnClickListener(v -> Toast.makeText(this, getString(R.string.no_notification), Toast.LENGTH_SHORT).show());
         binding.llNghe.setOnClickListener(v -> openSkillPractice(SkillPracticeActivity.CAT_LISTEN));
         binding.llDoc.setOnClickListener(v -> openSkillPractice(SkillPracticeActivity.CAT_READ));
         binding.llNoi.setOnClickListener(v -> openSkillPractice(SkillPracticeActivity.CAT_SPEAK));
         binding.llViet.setOnClickListener(v -> openSkillPractice(SkillPracticeActivity.CAT_WRITE));
-
-        binding.llThiOnline.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, OnlineExamActivity.class)));
-        binding.llThiThu.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, ExamActivity.class)));
-        binding.llLyThuyet.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, TheoryActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-            startActivity(intent);
-        });
-        binding.btnReviewVocab.setOnClickListener(v -> startActivity(new Intent(HomeActivity.this, FavoriteWordsActivity.class)));
-
-        binding.imgAvatarHome.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, UserInfoActivity.class);
-            startActivity(intent);
-        });
-
-        // Mở màn hình Chat AI khi bấm vào bong bóng nổi
-        binding.fabChatAI.setOnClickListener(v -> {
-            startActivity(new Intent(HomeActivity.this, ChatAIActivity.class));
-        });
+        binding.llThiOnline.setOnClickListener(v -> startActivity(new Intent(this, OnlineExamActivity.class)));
+        binding.llThiThu.setOnClickListener(v -> startActivity(new Intent(this, ExamActivity.class)));
+        binding.llLyThuyet.setOnClickListener(v -> startActivity(new Intent(this, TheoryActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)));
+        binding.btnReviewVocab.setOnClickListener(v -> startActivity(new Intent(this, FavoriteWordsActivity.class)));
+        binding.imgAvatarHome.setOnClickListener(v -> startActivity(new Intent(this, UserInfoActivity.class)));
+        binding.fabChatAI.setOnClickListener(v -> startActivity(new Intent(this, ChatAIActivity.class)));
     }
 
     private void updateUI(TaiKhoan user) {
@@ -141,52 +123,37 @@ public class HomeActivity extends BaseActivity {
         
         if (binding.tvHomeUserGreeting != null) {
             String fullName = user.getHoTen();
-            String firstName = (fullName != null && fullName.contains(" ")) 
-                    ? fullName.substring(fullName.lastIndexOf(" ") + 1) 
-                    : (fullName != null ? fullName : "bạn");
-            binding.tvHomeUserGreeting.setText("Chào " + firstName);
+            String firstName = (fullName != null && fullName.contains(" ")) ? fullName.substring(fullName.lastIndexOf(" ") + 1) : (fullName != null ? fullName : getString(R.string.default_user_name));
+            // Sử dụng String format để dịch chữ "Chào"
+            binding.tvHomeUserGreeting.setText(getString(R.string.home_greeting, firstName));
         }
 
-        if (binding.tvStreakCount != null) {
-            binding.tvStreakCount.setText(String.valueOf(user.getChuoiNgayHoc()));
-        }
+        if (binding.tvStreakCount != null) binding.tvStreakCount.setText(String.valueOf(user.getChuoiNgayHoc()));
 
         if (user.getAvatarUrl() != null && !user.getAvatarUrl().isEmpty()) {
             try {
                 byte[] decodedBytes = Base64.decode(user.getAvatarUrl(), Base64.DEFAULT);
-                Glide.with(this)
-                        .asBitmap()
-                        .load(decodedBytes)
-                        .placeholder(R.drawable.ic_user_placeholder)
-                        .error(R.drawable.ic_user_placeholder)
-                        .circleCrop()
-                        .into(binding.imgAvatarHome);
+                Glide.with(this).asBitmap().load(decodedBytes).circleCrop().into(binding.imgAvatarHome);
             } catch (Exception ignored) {}
         }
 
-        // Cập nhật mục tiêu điểm TOEIC động từ lộ trình
+        // FIX: Sử dụng string resource để dịch chữ "Đạt ... đ"
         if (binding.tvTargetScore != null) {
-            binding.tvTargetScore.setText(getString(R.string.auto_m_c_ti_u_toeic) + " " + user.getMucTieuDiem() + "đ");
+            int score = user.getMucTieuDiem() > 0 ? user.getMucTieuDiem() : 600;
+            binding.tvTargetScore.setText(getString(R.string.target_score_format, score));
         }
 
-        // Cập nhật tiến độ học tập hàng ngày thực tế
-        int targetMinutes = user.getMucTieuHangNgay();
-        if (targetMinutes <= 0) targetMinutes = 10;
-
+        int targetMinutes = user.getMucTieuHangNgay() > 0 ? user.getMucTieuHangNgay() : 10;
         int todaySeconds = com.example.waviapp.utils.StudyTimeTracker.getTodayStudyTime(this);
         int progressPercent = (int) (((double) todaySeconds / (targetMinutes * 60)) * 100);
         if (progressPercent > 100) progressPercent = 100;
 
-        if (binding.progressStudy != null) {
-            binding.progressStudy.setProgress(progressPercent);
-        }
-        if (binding.tvProgressPercent != null) {
-            binding.tvProgressPercent.setText(progressPercent + "%");
-        }
+        if (binding.progressStudy != null) binding.progressStudy.setProgress(progressPercent);
+        if (binding.tvProgressPercent != null) binding.tvProgressPercent.setText(progressPercent + "%");
     }
 
     private void openSkillPractice(String category) {
-        Intent intent = new Intent(HomeActivity.this, SkillPracticeActivity.class);
+        Intent intent = new Intent(this, SkillPracticeActivity.class);
         intent.putExtra(SkillPracticeActivity.EXTRA_SKILL_CATEGORY, category);
         startActivity(intent);
     }
@@ -196,13 +163,11 @@ public class HomeActivity extends BaseActivity {
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_home) return false;
-            
             Intent intent = null;
             if (id == R.id.nav_exam) intent = new Intent(this, ExamActivity.class);
             else if (id == R.id.nav_premium) intent = new Intent(this, PremiumActivity.class);
             else if (id == R.id.nav_profile) intent = new Intent(this, UserInfoActivity.class);
             else if (id == R.id.nav_setting) intent = new Intent(this, SettingsActivity.class);
-
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                 startActivity(intent);
@@ -222,14 +187,8 @@ public class HomeActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (bannerRunnable != null) {
-            bannerHandler.postDelayed(bannerRunnable, 4000);
-        }
-
-        // Cập nhật lại UI thời gian thực khi user quay lại màn hình Home
+        if (bannerRunnable != null) bannerHandler.postDelayed(bannerRunnable, 4000);
         TaiKhoan currentUser = UserSessionManager.getInstance().getUserData();
-        if (currentUser != null) {
-            updateUI(currentUser);
-        }
+        if (currentUser != null) updateUI(currentUser);
     }
 }

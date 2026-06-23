@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Wavi App</string>
+    <string name="default_web_client_id">132499631185-324u9ebru2laehh82j4e1f5e8qcclhau.apps.googleusercontent.com</string>
     <string name="auto_i_m_t_kh_u">Change Password</string>
     <string name="auto_m_t_kh_u_hi_n_t_i">Current Password</string>
     <string name="auto_vui_l_ng_nh_p_m_t_kh_u_m_i_c_a">Please enter your new password\nbelow</string>
@@ -128,6 +130,17 @@
     <string name="auto_c_u_h_i">Questions: </string>
     <string name="auto_b_t_u">Start</string>
     <string name="auto_th_m_ghi_ch">Add Note</string>
+
+    <!-- New Dynamic Strings for Home -->
+    <string name="home_greeting">Hello %s</string>
+    <string name="default_user_name">friend</string>
+    <string name="target_score_format">Achieve %d</string>
+    <string name="banner_community_title">Join WAVI Community</string>
+    <string name="banner_community_desc">Learn together and share TOEIC experiences</string>
+    <string name="banner_premium_title">Upgrade to Premium</string>
+    <string name="banner_premium_desc">Unlock ETS 2024 tests and detailed explanations</string>
+    <string name="banner_exam_title">Online Mock Test</string>
+    <string name="banner_exam_desc">Experience real test pressure with a timer</string>
 
     <!-- Reminder strings -->
     <string name="reminder_title">Study Reminder</string>

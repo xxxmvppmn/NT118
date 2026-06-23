@@ -130,6 +130,17 @@
     <string name="auto_b_t_u">Bắt đầu</string>
     <string name="auto_th_m_ghi_ch">Thêm ghi chú</string>
 
+    <!-- New Dynamic Strings for Home -->
+    <string name="home_greeting">Chào %s</string>
+    <string name="default_user_name">bạn</string>
+    <string name="target_score_format">Đạt %dđ</string>
+    <string name="banner_community_title">Gia nhập Cộng đồng WAVI</string>
+    <string name="banner_community_desc">Cùng nhau học tập và chia sẻ kinh nghiệm chinh phục TOEIC</string>
+    <string name="banner_premium_title">Nâng cấp Premium</string>
+    <string name="banner_premium_desc">Mở khóa kho đề thi ETS 2024 mới nhất và giải chi tiết</string>
+    <string name="banner_exam_title">Thi thử Online</string>
+    <string name="banner_exam_desc">Trải nghiệm áp lực phòng thi thật với đồng hồ bấm giờ</string>
+
     <!-- Reminder strings -->
     <string name="reminder_title">Nhắc nhở học tập</string>
     <string name="reminder_save">Lưu</string>
@@ -212,6 +223,7 @@
     <string name="grammar_rule_2">Subject (chủ ngữ)</string>
     <string name="grammar_rule_3">Verb (động từ)</string>
     <string name="grammar_rule_4">Complement (vị ngữ)</string>
+
     <!-- Chatbot AI strings -->
     <string name="chat_bot_title">Trợ lý Wavi AI</string>
     <string name="bot_typing">Wavi AI đang tra cứu...</string>
@@ -277,7 +289,7 @@
     <string name="admin_vocab_vietnamese">Nghĩa tiếng Việt</string>
     <string name="admin_vocab_type">Loại từ</string>
     <string name="admin_vocab_phonetic">Phiên âm</string>
-    <string name="admin_vocab_example">Câu ví dụ</string>
+    <string name="admin_vocab_example">Ví dụ</string>
     <string name="admin_vocab_level">Cấp độ</string>
     <string name="admin_vocab_code">Mã từ vựng</string>
     <string name="admin_vocab_topic">Mã chủ đề</string>

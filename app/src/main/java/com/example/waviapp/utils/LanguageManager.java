@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.LocaleList;
 
 import java.util.Locale;
 
@@ -22,7 +23,6 @@ public class LanguageManager {
     public static String getLanguage(Context context) {
         SharedPreferences prefs = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        // Default to Vietnamese since the app is originally in Vietnamese
         return prefs.getString(KEY_LANGUAGE, "vi");
     }
 
@@ -30,12 +30,8 @@ public class LanguageManager {
         return updateResources(context, getLanguage(context));
     }
 
-    /**
-     * Apply locale to the Application context as well.
-     * Call this from WaviApp.onCreate() to ensure app-level resources are localized.
-     */
-    public static void applyToApp(Context appContext) {
-        updateResources(appContext, getLanguage(appContext));
+    public static void applyToApp(Context context) {
+        setLocale(context);
     }
 
     private static Context updateResources(Context context, String language) {
@@ -44,12 +40,22 @@ public class LanguageManager {
 
         Resources res = context.getResources();
         Configuration config = new Configuration(res.getConfiguration());
-        config.setLocale(locale);
 
-        // Also update the resources configuration directly so menus/XML references
-        // in the same process pick up the new locale
-        res.updateConfiguration(config, res.getDisplayMetrics());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            config.setLocale(locale);
+            LocaleList localeList = new LocaleList(locale);
+            LocaleList.setDefault(localeList);
+            config.setLocales(localeList);
+        } else {
+            config.setLocale(locale);
+        }
 
-        return context.createConfigurationContext(config);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            context = context.createConfigurationContext(config);
+        } else {
+            res.updateConfiguration(config, res.getDisplayMetrics());
+        }
+
+        return context;
     }
 }

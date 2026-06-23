@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 import android.widget.RemoteViews;
@@ -18,12 +17,10 @@ import com.example.waviapp.utils.VocabLoader;
 
 /**
  * Provider chính cho Wavi Vocabulary Widget.
- * Đã sửa lỗi Action mismatch và tối ưu hóa RemoteViews.
  */
 public class WordWidgetProvider extends AppWidgetProvider {
 
     private static final String TAG = "WordWidgetProvider";
-    // ĐÃ ĐỒNG BỘ: Action phải khớp hoàn toàn với AndroidManifest.xml
     public static final String ACTION_WIDGET_REFRESH = "com.example.waviapp.ACTION_WIDGET_REFRESH";
     private static final int RC_OPEN_APP = 101;
     private static final int RC_REFRESH = 102;
@@ -37,6 +34,7 @@ public class WordWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
         if (ACTION_WIDGET_REFRESH.equals(intent.getAction())) {
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
             ComponentName thisWidget = new ComponentName(context, WordWidgetProvider.class);
@@ -45,8 +43,6 @@ public class WordWidgetProvider extends AppWidgetProvider {
             for (int appWidgetId : appWidgetIds) {
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
-        } else {
-            super.onReceive(context, intent);
         }
     }
 
@@ -70,11 +66,10 @@ public class WordWidgetProvider extends AppWidgetProvider {
                     getPendingIntentFlags(PendingIntent.FLAG_UPDATE_CURRENT));
             views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent);
 
-            // Click vào icon Refresh: Chỉ cập nhật từ (không mở App)
+            // Click vào icon Refresh: Chỉ cập nhật từ (Gửi broadcast tới chính mình)
             Intent refreshIntent = new Intent(context, WordWidgetProvider.class);
             refreshIntent.setAction(ACTION_WIDGET_REFRESH);
-            // Quan trọng: Làm cho Intent là duy nhất để tránh bị hệ thống gộp nhầm
-            refreshIntent.setData(Uri.parse(refreshIntent.toUri(Intent.URI_INTENT_SCHEME)));
+            // Bỏ setData vì nó có thể làm sai lệch IntentFilter trong Manifest nếu không khai báo <data>
             
             PendingIntent refreshPendingIntent = PendingIntent.getBroadcast(
                     context, RC_REFRESH, refreshIntent, 
