@@ -18,6 +18,6 @@
 Dự án được xây dựng dựa trên các công nghệ và thư viện phổ biến nhất hiện nay:
 * **Ngôn ngữ lập trình:** Java.
 * **Cơ sở dữ liệu:** Firebase Realtime Database / Cloud Firestore.
-* **Kiến trúc phần mềm:** **MVVM** (Model-View-ViewModel) giúp tách biệt logic và giao diện, dễ bảo trì.
+* **Kiến trúc phần mềm:** **MVC** 
 * **Giao diện (UI):** XML Layout với hệ thống **Material Design** từ Google.
 * **Thư viện hỗ trợ:**
